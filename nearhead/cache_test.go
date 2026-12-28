@@ -576,3 +576,18 @@ func TestEthCache_GetLogs(t *testing.T) {
 		assert.Contains(t, topics2, log.Topics[2])
 	}
 }
+
+func TestEthCache_GetLogsRejectsMissingTopicPosition(t *testing.T) {
+	address := common.HexToAddress("0x1")
+	wanted := common.HexToHash("0x2")
+	cache := NewEthCache(Config{MaxMemory: 1 << 20, MaxLogs: 10})
+	cache.start, cache.end = 1, 2
+	cache.blockNumber2BlockDatas[1] = evm.BlockData{Receipts: []*ethTypes.Receipt{{Logs: []*ethTypes.Log{{Address: address, Topics: []common.Hash{common.HexToHash("0x3")}}}}}}
+	result, err := cache.GetLogsByBlockRange(1, 1, FilterOpt{Topics: [][]common.Hash{{}, {}, {wanted}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Logs) != 0 {
+		t.Fatalf("got %d false-positive logs", len(result.Logs))
+	}
+}
