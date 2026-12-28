@@ -368,8 +368,11 @@ func (c *EthCache) collectBlockLogs(blockNumber uint64, addrMap map[common.Addre
 			}
 
 			wanted := true
-			for i, t := range log.Topics {
-				if len(topicMap) > i && len(topicMap[i]) > 0 && !topicMap[i][t] {
+			for i, topics := range topicMap {
+				if len(topics) == 0 {
+					continue
+				}
+				if i >= len(log.Topics) || !topics[log.Topics[i]] {
 					wanted = false
 					break
 				}
